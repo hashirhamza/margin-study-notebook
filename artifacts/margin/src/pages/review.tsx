@@ -159,7 +159,7 @@ export default function Review() {
                     <Tags tags={item.tags} />
                     <div className="space-y-2">
                       {item.citations.map((c, i) => (
-                        <CitationCard key={i} citation={c} sources={data.sources} itemId={item.id} compact />
+                        <CitationCard key={i} citation={c} sources={data.sources} itemId={item.id} />
                       ))}
                     </div>
                     <div className="flex flex-wrap gap-2 pt-1">

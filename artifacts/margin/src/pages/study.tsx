@@ -11,15 +11,20 @@ type Mode = 'flashcard' | 'quiz';
 
 export default function Study() {
   const { data } = useStore();
-  const initialMode = new URLSearchParams(useSearch()).get('mode') === 'quiz' ? 'quiz' : 'flashcard';
+  const params = new URLSearchParams(useSearch());
+  const initialMode = params.get('mode') === 'quiz' ? 'quiz' : 'flashcard';
   const [mode, setMode] = useState<Mode>(initialMode);
-  const [course, setCourse] = useState('');
+  const [course, setCourse] = useState(params.get('course') ?? '');
+  const [focus, setFocus] = useState(params.get('focus') ?? 'all');
   const [size, setSize] = useState('10');
   const [session, setSession] = useState<{ mode: Mode; items: Item[]; clozes: Cloze[]; key: number } | null>(null);
 
   const approved = data.items.filter((i) => i.status === 'approved');
   const courses = Array.from(new Set(data.sources.map((s) => s.course)));
-  const pool = approved.filter((i) => !course || data.sources.find((s) => s.id === i.citations[0]?.sourceId)?.course === course);
+  const pool = approved.filter((i) =>
+    (!course || i.citations.some((c) => data.sources.find((s) => s.id === c.sourceId)?.course === course)) &&
+    (focus === 'practical' ? ['how-to', 'process', 'system'].includes(i.type) :
+      focus === 'recall' ? ['concept', 'terminology'].includes(i.type) : true));
   const ordered = prioritise(pool, data.attempts);
   const clozeable = ordered.map(clozeFor).filter((c): c is Cloze => !!c);
   const n = size === 'all' ? Infinity : Number(size);
@@ -73,6 +78,14 @@ export default function Study() {
               ))}
             </div>
           </fieldset>
+          <label className="block space-y-1.5">
+            <span className="eyebrow">Study focus</span>
+            <select className="field" value={focus} onChange={(e) => setFocus(e.target.value)} data-testid="select-study-focus">
+              <option value="all">All approved knowledge</option>
+              <option value="recall">Concept recall · concepts and terminology</option>
+              <option value="practical">Practical how-to · guides, processes and systems</option>
+            </select>
+          </label>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="space-y-1.5">
               <span className="eyebrow">Course</span>
@@ -98,12 +111,13 @@ export default function Study() {
             {available === 0
               ? mode === 'quiz'
                 ? `None of the ${pool.length} approved items here has a source sentence containing its title term, so no cloze questions can be made honestly. Try flashcards, or rename an item to the key term its passage uses.`
-                : 'No approved items in this course.'
+                : 'No approved items match this course and focus. Approve relevant drafts in Review, or change the filters.'
               : `${Math.min(available, n)} of ${available} available ${mode === 'quiz' ? 'cloze questions' : 'cards'} will be used.${available < 3 ? ' That is a short session; approve more items for variety.' : ''}`}
           </p>
           <button className="btn btn-primary" disabled={available === 0} onClick={start} data-testid="button-start-session">
             Begin session <ArrowRight className="h-4 w-4" />
           </button>
+          {available === 0 && <Link href="/review" className="btn btn-outline ml-2">Review source-linked drafts</Link>}
         </div>
       )}
     </div>
@@ -187,7 +201,7 @@ function Flashcards({ items, data, onExit, onAgain }: { items: Item[]; data: Mar
             </div>
             {item.userEdited && <p className="font-read whitespace-pre-line leading-relaxed">{item.body}</p>}
             {item.citations.map((c, k) => (
-              <CitationCard key={k} citation={c} sources={data.sources} itemId={item.id} compact />
+              <CitationCard key={k} citation={c} sources={data.sources} itemId={item.id} />
             ))}
             <div className="pt-4">
               <p className="eyebrow mb-2">How well did you recall it?</p>
@@ -307,7 +321,7 @@ function Quiz({ clozes, data, onExit, onAgain }: { clozes: Cloze[]; data: Margin
           <div className="pop mt-4" role="status">
             <p className={cn('font-medium', r.ok ? 'text-[hsl(var(--sage))]' : 'text-destructive')}>{r.ok ? 'Correct.' : `Not quite. The source says “${q.answer}”.`}</p>
             <div className="mt-3">
-              <CitationCard citation={q.citation} sources={data.sources} itemId={q.itemId} compact />
+              <CitationCard citation={q.citation} sources={data.sources} itemId={q.itemId} />
             </div>
           </div>
         )}

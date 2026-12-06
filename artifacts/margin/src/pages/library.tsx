@@ -14,7 +14,7 @@ const courseOf = (i: Item, d: MarginData) => d.sources.find((s) => s.id === i.ci
 export default function Library() {
   const { data } = useStore();
   const params = new URLSearchParams(useSearch());
-  const [tab, setTab] = useState<Tab>('items');
+  const [tab, setTab] = useState<Tab>(params.get('view') === 'howto' ? 'howto' : 'items');
   const [q, setQ] = useState('');
   const [type, setType] = useState('');
   const [tag, setTag] = useState('');

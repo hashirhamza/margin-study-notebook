@@ -81,6 +81,9 @@ export function CitationCard({ citation, sources, itemId, compact }: { citation:
   const long = citation.excerpt.length > 260;
   return (
     <figure className="group rounded-md bg-[hsl(var(--background))] p-3">
+      {src?.title.startsWith('Generated starter example · ') && (
+        <p className="mb-2 text-xs font-medium text-[hsl(var(--margin-red))]">Generated starter example · not supplied course material or a verified reference</p>
+      )}
       <blockquote className={cn('quote whitespace-pre-line text-[0.92rem] leading-relaxed text-foreground/90', !open && long && 'line-clamp-3')}>
         <Quote className="mb-1 h-3 w-3 text-[hsl(var(--margin-red))]" aria-hidden />
         {citation.excerpt}

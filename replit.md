@@ -39,6 +39,7 @@ _Describe the high-level user-facing capabilities of this app once they exist._
 - Learners must be able to approve, edit, merge, tag, and discard candidates.
 - Clearly distinguish source facts from generated interpretation. Never invent facts outside the learner's material.
 - Keep the experience calm, professional, private, responsive, and reading-focused. Include demo material and show the smallest useful version first.
+- Focus the study guide on AI Engineering (LLMs, RAG, and agent workflows), prioritizing practical how-to knowledge and concept recall. Source excerpts must stay visible and generated knowledge requires approval before entering the library.
 
 ## Gotchas
 

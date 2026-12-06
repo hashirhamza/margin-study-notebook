@@ -3,6 +3,7 @@ import { Link } from 'wouter';
 import { ArrowRight, FilePlus2, Inbox, Lock } from 'lucide-react';
 import { Meter, TypeBadge } from '@/components/bits';
 import { ImportButton } from '@/components/portability';
+import { EngineeringGuide } from '@/components/engineering-guide';
 import { formatDate } from '@/lib/model';
 import { useStore } from '@/lib/store';
 import { prioritise, statsFor } from '@/lib/study';
@@ -42,9 +43,11 @@ export default function Overview() {
           Understand your own material, <span className="italic text-[hsl(var(--margin-red))]">line by line.</span>
         </h1>
         <p className="mt-4 max-w-xl leading-relaxed text-muted-foreground">
-          Margin pulls passages out of your notes, waits for you to approve them, and quizzes you on exactly what your sources say. Nothing is generated, and nothing leaves this browser.
+          Turn source passages into practical guides and concept recall. Drafts wait for your approval, source excerpts stay visible, and your study material stays in this browser.
         </p>
       </section>
+
+      <EngineeringGuide />
 
       <dl className="rise mb-10 grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border md:grid-cols-4" style={{ animationDelay: '80ms' }}>
         {[
