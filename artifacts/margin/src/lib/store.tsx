@@ -1,12 +1,13 @@
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, type ReactNode, useCallback, useContext, useMemo, useRef } from 'react';
 import { buildDemo } from './demo';
 import { extractItems, normalizeText } from './extract';
 import { type Attempt, emptyData, type Item, type ItemStatus, type MarginData, type Source, uid } from './model';
-import { loadData, saveData, STORAGE_KEY, type StorageStatus } from './storage';
+import { downloadText } from './storage';
+import { useAccountNotebook, type AccountStatus } from './account-notebook';
 
 interface StoreApi {
   data: MarginData;
-  status: StorageStatus;
+  status: AccountStatus;
   addSource: (input: { title: string; course: string; text: string }) => { source: Source; items: Item[] };
   deleteSource: (id: string) => void;
   updateItem: (id: string, patch: Partial<Pick<Item, 'title' | 'type' | 'body' | 'tags'>>) => void;
@@ -22,23 +23,9 @@ interface StoreApi {
 const Ctx = createContext<StoreApi | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [init] = useState(loadData);
-  const [data, setData] = useState<MarginData>(init.data);
-  const [status, setStatusState] = useState<StorageStatus>(init.status);
-  const paused = useRef(init.status.kind === 'corrupt' || init.status.kind === 'unavailable');
-  const skipFirst = useRef(!init.fresh);
+  const { data, setData, status, loaded, retry } = useAccountNotebook();
   const dataRef = useRef(data);
   dataRef.current = data;
-
-  useEffect(() => {
-    if (skipFirst.current) {
-      skipFirst.current = false;
-      return;
-    }
-    if (paused.current) return;
-    const r = saveData(data);
-    setStatusState(r.ok ? { kind: 'ok' } : { kind: 'saveFailed', message: r.error });
-  }, [data]);
 
   const addSource = useCallback((input: { title: string; course: string; text: string }) => {
     const source: Source = {
@@ -118,19 +105,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const replaceAll = useCallback((next: MarginData) => {
-    paused.current = false;
     setData(next);
   }, []);
 
-  const resumePersistence = useCallback(() => {
-    paused.current = false;
-    try {
-      window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      /* handled by next save */
-    }
-    setData((d) => ({ ...d }));
-  }, []);
+  const resumePersistence = retry;
 
   const removeDemo = useCallback(() => {
     setData((d) => {
@@ -159,6 +137,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     () => ({ data, status, addSource, deleteSource, updateItem, setStatus, mergeItems, recordAttempt, replaceAll, removeDemo, addDemo, resumePersistence }),
     [data, status, addSource, deleteSource, updateItem, setStatus, mergeItems, recordAttempt, replaceAll, removeDemo, addDemo, resumePersistence],
   );
+  if (!loaded || status.kind === 'saveFailed') {
+    return (
+      <main className="mx-auto max-w-xl p-8 pt-24" aria-live="polite">
+        <p className="eyebrow">Margin · private account</p>
+        <h1 className="font-display mt-3 text-3xl">{status.kind === 'saveFailed' ? 'Your notebook needs attention' : 'Opening your notebook…'}</h1>
+        <p className="mt-4 leading-relaxed">{status.message ?? 'Loading your sources and progress securely from your account.'}</p>
+        {status.kind === 'saveFailed' && (
+          <div className="mt-6 flex flex-wrap gap-3">
+            {loaded && <button className="btn btn-primary" onClick={() => downloadText('margin-unsaved-study-guide.json', JSON.stringify(data, null, 2))}>Download unsaved JSON</button>}
+            <button className="btn btn-outline" onClick={retry}>Retry</button>
+            {loaded && <button className="btn btn-outline" onClick={() => {
+              downloadText('margin-unsaved-study-guide.json', JSON.stringify(data, null, 2));
+              window.location.reload();
+            }}>Download changes &amp; reload saved version</button>}
+          </div>
+        )}
+      </main>
+    );
+  }
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }
 

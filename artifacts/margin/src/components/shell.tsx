@@ -1,9 +1,11 @@
 import { type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { AlertTriangle, BookOpen, Download, FileText, GraduationCap, Inbox, LayoutGrid, LineChart, Settings } from 'lucide-react';
+import { BookOpen, FileText, GraduationCap, Inbox, LayoutGrid, LineChart, Settings } from 'lucide-react';
 import { useStore } from '@/lib/store';
-import { downloadText } from '@/lib/storage';
 import { cn } from '@/lib/utils';
+import { useClerk, useUser } from '@clerk/react';
+import { ExportButton } from './portability';
+import { STORAGE_KEY } from '@/lib/storage';
 
 const NAV = [
   { href: '/', label: 'Notebook', icon: LayoutGrid },
@@ -16,23 +18,12 @@ const NAV = [
 ];
 
 function StorageBanner() {
-  const { status, resumePersistence } = useStore();
+  const { status } = useStore();
   if (status.kind === 'ok') return null;
   return (
-    <div role="alert" data-testid="status-storage" className="border-b border-destructive/30 bg-[hsl(356_60%_96%)] px-5 py-3 text-sm text-[hsl(356_50%_30%)]">
+    <div role="status" data-testid="status-storage" className="border-b bg-secondary/40 px-5 py-3 text-sm">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3">
-        <AlertTriangle className="h-4 w-4 shrink-0" />
-        <p className="flex-1 leading-snug">{status.message}</p>
-        {status.kind === 'corrupt' && (
-          <>
-            <button className="btn btn-outline btn-sm" onClick={() => downloadText('margin-unreadable-backup.txt', status.raw, 'text/plain')}>
-              <Download className="h-3.5 w-3.5" /> Download raw data
-            </button>
-            <button className="btn btn-danger btn-sm" onClick={resumePersistence}>
-              Start fresh
-            </button>
-          </>
-        )}
+        <p className="flex-1 leading-snug">{status.kind === 'saving' ? 'Saving changes to your private account… Keep this page open until saved.' : status.message}</p>
       </div>
     </div>
   );
@@ -40,7 +31,11 @@ function StorageBanner() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const [loc] = useLocation();
-  const { data } = useStore();
+  const { data, status } = useStore();
+  const { signOut } = useClerk();
+  const { user } = useUser();
+  let hasLegacy = false;
+  try { hasLegacy = !!window.localStorage.getItem(STORAGE_KEY); } catch { /* optional legacy recovery */ }
   const pending = data.items.filter((i) => i.status === 'pending').length;
   const active = (href: string) => (href === '/' ? loc === '/' : loc === href || loc.startsWith(href + '/'));
 
@@ -55,7 +50,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <span className="font-display text-[1.7rem] font-medium italic leading-none tracking-tight text-primary">Margin</span>
             <span className="h-5 w-px translate-y-1 bg-[hsl(var(--margin-red))] transition-transform group-hover:scale-y-125" aria-hidden />
           </Link>
-          <p className="hidden pt-2 text-xs leading-snug text-muted-foreground md:block">A private notebook. Everything stays in this browser.</p>
+          <p className="hidden pt-2 text-xs leading-snug text-muted-foreground md:block">A private notebook. Saved to your account.</p>
         </div>
         <nav aria-label="Main" className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:px-3 md:pb-0">
           {NAV.map(({ href, label, icon: Icon }) => (
@@ -80,9 +75,21 @@ export function Shell({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
+        <div className="flex flex-wrap items-center gap-2 px-5 pb-4 md:mt-8">
+          <p className="w-full truncate text-xs text-muted-foreground" data-testid="account-email">{user?.primaryEmailAddress?.emailAddress}</p>
+          <button className="btn btn-outline btn-sm" disabled={status.kind !== 'ok'}
+            onClick={() => void signOut({ redirectUrl: import.meta.env.BASE_URL })} data-testid="button-sign-out">
+            Sign out
+          </button>
+          <span className="text-xs text-muted-foreground" data-testid="account-save-status">{status.kind === 'ok' ? 'Saved to account' : 'Saving…'}</span>
+        </div>
       </aside>
       <div className="min-w-0 flex-1">
         <StorageBanner />
+        <header className="flex flex-wrap items-center justify-end gap-3 border-b px-5 py-3">
+          {hasLegacy && <Link href="/settings" className="text-sm text-primary underline">Recover old browser notes</Link>}
+          <ExportButton className="btn btn-outline btn-sm" />
+        </header>
         <main id="main" className="mx-auto w-full max-w-5xl px-5 pb-24 pt-8 md:px-10 md:pt-12">
           {children}
         </main>

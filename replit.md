@@ -26,7 +26,9 @@ _Populate as you build — short repo map plus pointers to the source-of-truth f
 
 ## Architecture decisions
 
-- The first useful version is browser-local: study material stays in the browser, without account setup or cloud processing. This minimizes privacy exposure and setup; it is not encryption or cross-device synchronization.
+- The notebook is private to the signed-in account, using managed Clerk authentication and PostgreSQL persistence. No notebook UI or data loads before sign-in.
+- Save the notebook atomically with optimistic revision checks. Conflicting device edits must never silently overwrite each other; retain unsaved changes for JSON download and show a recovery state.
+- Older browser-local notebooks are unowned. Import them only after explicit signed-in confirmation; never attach browser data to whichever account signs in first. Keep the original until the user explicitly deletes it.
 - Extraction is conservative and source-based rather than an external AI service. Do not imply model-backed intelligence when using local rules.
 
 ## Product
@@ -40,6 +42,7 @@ _Describe the high-level user-facing capabilities of this app once they exist._
 - Clearly distinguish source facts from generated interpretation. Never invent facts outside the learner's material.
 - Keep the experience calm, professional, private, responsive, and reading-focused. Include demo material and show the smallest useful version first.
 - Focus the study guide on AI Engineering (LLMs, RAG, and agent workflows), prioritizing practical how-to knowledge and concept recall. Source excerpts must stay visible and generated knowledge requires approval before entering the library.
+- Require authentication in front of the entire app, persist sources/review/library/progress in PostgreSQL tied to the account, and keep a clear full-study-guide JSON download button.
 
 ## Gotchas
 

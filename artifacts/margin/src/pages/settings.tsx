@@ -5,6 +5,7 @@ import { useToast } from '@/hooks/use-toast';
 import { emptyData, SCHEMA_VERSION } from '@/lib/model';
 import { bytesUsed } from '@/lib/storage';
 import { useStore } from '@/lib/store';
+import { LegacyNotebook } from '@/components/legacy-notebook';
 
 export default function Settings() {
   const { data, status, replaceAll, removeDemo, addDemo } = useStore();
@@ -16,23 +17,25 @@ export default function Settings() {
     <div className="max-w-3xl">
       <PageHeader eyebrow="Privacy & data" title="Where your notebook lives" />
 
+      <LegacyNotebook />
+
       <section className="rise sheet ruled margin-line mb-6 space-y-4 p-6 pl-9 font-read leading-relaxed">
         <p className="flex gap-3">
           <HardDrive className="mt-1 h-4 w-4 shrink-0 text-primary" />
           <span>
-            Everything you add &mdash; source text, items, study history &mdash; is saved in this browser&rsquo;s <strong>local storage</strong> on this device. Margin has no server, no account and no AI service. Your text is never uploaded.
+            Everything you add &mdash; source text, review drafts, approved cards, citations, tags and study history &mdash; is saved in <strong>PostgreSQL, tied to your signed-in account</strong>. Sign in to the same account to use it on another device.
           </span>
         </p>
         <p className="flex gap-3">
           <KeyRound className="mt-1 h-4 w-4 shrink-0 text-[hsl(var(--margin-red))]" />
           <span>
-            Local is not the same as protected. The data is <strong>not encrypted and not password protected</strong>. Anyone who uses this browser profile, or software with access to it, can read it.
+            Sign-in is required for every notebook page and data request. Your account can access only its own notebook. Sign out on shared devices; anyone using your active session can access your notes. This is not end-to-end encryption.
           </span>
         </p>
         <p className="flex gap-3">
           <ShieldAlert className="mt-1 h-4 w-4 shrink-0 text-[hsl(var(--margin-red))]" />
           <span>
-            Clearing browsing data, using a private window, or switching browsers or devices means the notebook is <strong>gone or not there</strong>. Export a JSON backup regularly.
+            Clearing browser data does not erase a saved account notebook. Wait for <strong>Saved to account</strong> before leaving. Downloads contain your entire guide in plain JSON; keep them somewhere private.
           </span>
         </p>
       </section>
@@ -44,7 +47,7 @@ export default function Settings() {
         <dl className="grid grid-cols-2 gap-y-2 text-sm md:grid-cols-4">
           <dt className="text-muted-foreground">Status</dt>
           <dd data-testid="text-storage-status" className={status.kind === 'ok' ? 'text-[hsl(var(--sage))]' : 'text-destructive'}>
-            {status.kind === 'ok' ? 'Saving normally' : status.kind === 'saveFailed' ? 'Save failed' : status.kind === 'corrupt' ? 'Paused (unreadable data)' : 'Unavailable'}
+            {status.kind === 'ok' ? 'Saved to account' : status.kind === 'saveFailed' ? 'Save failed' : 'Saving…'}
           </dd>
           <dt className="text-muted-foreground">Size</dt>
           <dd className="font-mono">{kb.toFixed(1)} KB</dd>
@@ -55,14 +58,14 @@ export default function Settings() {
             {data.sources.length} src &middot; {data.items.length} items &middot; {data.attempts.length} attempts
           </dd>
         </dl>
-        <p className="mt-3 text-xs text-muted-foreground">Browsers usually allow around 5 MB per site for local storage.</p>
+        <p className="mt-3 text-xs text-muted-foreground">Changes save automatically to PostgreSQL. Conflicting edits from another tab or device are rejected instead of silently overwriting data.</p>
       </section>
 
       <section className="rise sheet mb-6 p-6" aria-labelledby="port-h">
         <h2 id="port-h" className="eyebrow mb-2">
           Backup and move
         </h2>
-        <p className="mb-4 text-sm text-muted-foreground">Export writes one JSON file with everything, including full source text. Import validates the file and replaces the current notebook after you confirm.</p>
+        <p className="mb-4 text-sm text-muted-foreground">Download one full JSON file containing every source excerpt, pending or discarded review item, approved library card, tag, citation and study attempt. Import validates the file and replaces your account notebook only after confirmation.</p>
         <div className="flex flex-wrap gap-2">
           <ExportButton className="btn btn-primary" />
           <ImportButton />
@@ -107,7 +110,7 @@ export default function Settings() {
               </button>
             }
             title="Erase the whole notebook?"
-            description="All sources, items and study history in this browser are deleted. This cannot be undone. Export first if unsure."
+            description="All sources, review and library items, and study history in your signed-in account are deleted across devices. This cannot be undone in the app. Download a full JSON backup first if unsure."
             confirmLabel="Erase everything"
             onConfirm={() => {
               replaceAll(emptyData());

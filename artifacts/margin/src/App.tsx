@@ -5,6 +5,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import { Shell } from '@/components/shell';
 import { StoreProvider } from '@/lib/store';
+import { AuthBoundary } from '@/components/auth-boundary';
 import NotFound from '@/pages/not-found';
 import Overview from '@/pages/overview';
 import Sources from '@/pages/sources';
@@ -44,14 +45,16 @@ function Router() {
 
 function App() {
   return (
-    <StoreProvider>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+    <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+      <AuthBoundary>
+        <StoreProvider>
+          <TooltipProvider>
           <Router />
-        </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
-    </StoreProvider>
+            <Toaster />
+          </TooltipProvider>
+        </StoreProvider>
+      </AuthBoundary>
+    </WouterRouter>
   );
 }
 

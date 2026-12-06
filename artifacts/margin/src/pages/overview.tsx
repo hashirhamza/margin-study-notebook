@@ -43,7 +43,7 @@ export default function Overview() {
           Understand your own material, <span className="italic text-[hsl(var(--margin-red))]">line by line.</span>
         </h1>
         <p className="mt-4 max-w-xl leading-relaxed text-muted-foreground">
-          Turn source passages into practical guides and concept recall. Drafts wait for your approval, source excerpts stay visible, and your study material stays in this browser.
+          Turn source passages into practical guides and concept recall. Drafts wait for your approval, source excerpts stay visible, and your study material is saved privately to your account.
         </p>
       </section>
 
@@ -188,7 +188,7 @@ export default function Overview() {
       <p className="mt-10 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
         <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         <span>
-          Stored only in this browser&rsquo;s local storage. It is not encrypted or password protected, and clearing site data erases it.{' '}
+          Saved in PostgreSQL under your signed-in account. Signed-out visitors cannot access your notebook. Download a full JSON copy for safekeeping.{' '}
           <Link href="/settings" className="underline underline-offset-4">
             Privacy and backups
           </Link>

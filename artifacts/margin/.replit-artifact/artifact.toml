@@ -1,7 +1,7 @@
 kind = "web"
 previewPath = "/"
 title = "Margin — Your study notebook"
-description = "A private, local-first study notebook with source-linked extraction, human review, a study library, flashcards, quizzes and understanding tracking."
+description = "A private, account-protected study notebook with PostgreSQL persistence, reviewed source-linked knowledge, focused study and full JSON download."
 version = "1.0.0"
 id = "artifacts/margin"
 router = "path"

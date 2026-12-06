@@ -11,6 +11,54 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /notebook:
+    get:
+      operationId: getNotebook
+      summary: Read the signed-in account's entire notebook
+      responses:
+        "200":
+          description: Account-scoped notebook and optimistic concurrency revision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotebookSnapshot"
+        "401":
+          description: Sign-in required
+    put:
+      operationId: saveNotebook
+      summary: Save the signed-in account's notebook if its revision is current
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotebookSnapshot"
+      responses:
+        "200":
+          description: Saved snapshot with incremented revision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotebookSnapshot"
+        "400":
+          description: Invalid notebook
+        "401":
+          description: Sign-in required
+        "409":
+          description: Notebook changed in another session
+  /notebook/export:
+    get:
+      operationId: exportNotebook
+      summary: Download all data owned by the signed-in account as JSON
+      responses:
+        "200":
+          description: Complete portable notebook JSON attachment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotebookData"
+        "401":
+          description: Sign-in required
   /healthz:
     get:
       operationId: healthCheck
@@ -26,6 +74,77 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    NotebookSnapshot:
+      type: object
+      required: [revision, data]
+      properties:
+        revision: { type: integer, minimum: 0 }
+        data:
+          $ref: "#/components/schemas/NotebookData"
+    NotebookData:
+      type: object
+      required: [version, sources, items, attempts]
+      properties:
+        version: { type: integer, enum: [1] }
+        sources:
+          type: array
+          maxItems: 2000
+          items: { $ref: "#/components/schemas/NotebookSource" }
+        items:
+          type: array
+          maxItems: 20000
+          items: { $ref: "#/components/schemas/NotebookItem" }
+        attempts:
+          type: array
+          maxItems: 100000
+          items: { $ref: "#/components/schemas/NotebookAttempt" }
+    NotebookSource:
+      type: object
+      required: [id, title, course, text, createdAt, isDemo]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 200 }
+        title: { type: string, minLength: 1, maxLength: 2000 }
+        course: { type: string, minLength: 1, maxLength: 2000 }
+        text: { type: string, maxLength: 2097152 }
+        createdAt: { type: string }
+        isDemo: { type: boolean }
+    NotebookCitation:
+      type: object
+      required: [sourceId, excerpt, locator]
+      properties:
+        sourceId: { type: string }
+        excerpt: { type: string }
+        locator: { type: string }
+    NotebookItem:
+      type: object
+      required: [id, title, type, body, tags, status, citations, createdAt]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 200 }
+        title: { type: string, minLength: 1, maxLength: 2000 }
+        type: { type: string, enum: [concept, terminology, system, process, how-to, question] }
+        body: { type: string }
+        tags:
+          type: array
+          items: { type: string }
+        status: { type: string, enum: [pending, approved, discarded] }
+        citations:
+          type: array
+          minItems: 1
+          items: { $ref: "#/components/schemas/NotebookCitation" }
+        createdAt: { type: string }
+        isDemo: { type: boolean }
+        userEdited: { type: boolean }
+        mergedFrom: { type: integer, minimum: 1 }
+    NotebookAttempt:
+      type: object
+      required: [id, itemId, date, mode]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 200 }
+        itemId: { type: string }
+        date: { type: string }
+        mode: { type: string, enum: [flashcard, quiz] }
+        correct: { type: boolean }
+        confidence: { type: integer, enum: [1, 2, 3] }
     HealthStatus:
       type: object
       properties:

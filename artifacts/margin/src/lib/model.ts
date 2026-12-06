@@ -52,7 +52,7 @@ export interface Attempt {
 }
 
 export interface MarginData {
-  version: number;
+  version: typeof SCHEMA_VERSION;
   sources: Source[];
   items: Item[];
   attempts: Attempt[];

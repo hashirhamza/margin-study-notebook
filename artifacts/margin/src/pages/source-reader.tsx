@@ -77,7 +77,7 @@ export default function SourceReader() {
               </button>
             }
             title="Delete this source?"
-            description="The text is removed from this browser. Its citations are removed from items; items left with no citations are deleted along with their study history."
+            description="The text is removed from your account on all devices. Its citations are removed from items; items left with no citations are deleted along with their study history. Download a full JSON backup first if needed."
             confirmLabel="Delete source"
             onConfirm={() => {
               deleteSource(source.id);
