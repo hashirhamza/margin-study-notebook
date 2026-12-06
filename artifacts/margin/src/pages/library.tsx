@@ -62,7 +62,7 @@ export default function Library() {
             <label className="relative">
               <span className="sr-only">Search library</span>
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <input data-testid="input-search" type="search" className="field pl-9" placeholder="Search titles, text, tags, sources" value={q} onChange={(e) => setQ(e.target.value)} />
+              <input data-testid="input-search" type="search" className="field" style={{ paddingLeft: '2.5rem' }} placeholder="Search titles, text, tags, sources" value={q} onChange={(e) => setQ(e.target.value)} />
             </label>
             <select aria-label="Filter by type" data-testid="select-type" className="field md:w-auto" value={type} onChange={(e) => setType(e.target.value)}>
               <option value="">All types</option>
