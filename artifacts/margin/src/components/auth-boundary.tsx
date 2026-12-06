@@ -99,7 +99,7 @@ function AuthFrame({ eyebrow, title, line, children }: { eyebrow: string; title:
 
 function SignInPage() {
   return (
-    <AuthFrame eyebrow="Private notebook" title="Pick up where your notes left off." line="Source-grounded study guides for AI engineering, kept in your own margin.">
+    <AuthFrame eyebrow="Private notebook" title="Pick up where your notes left off." line="Source-grounded study guides for any subject, kept in your own margin.">
       <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} fallbackRedirectUrl={basePath || '/'} />
     </AuthFrame>
   );
